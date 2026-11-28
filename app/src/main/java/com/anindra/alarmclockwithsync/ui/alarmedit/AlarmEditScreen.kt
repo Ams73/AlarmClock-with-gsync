@@ -44,12 +44,17 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -136,8 +141,14 @@ private fun EditForm(draft: AlarmDraft, vm: AlarmEditViewModel, onSaved: () -> U
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding()
             .padding(horizontal = 16.dp),
     ) {
-        Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
-            TimePicker(state = timeState)
+        // The dial snaps minutes to steps of 5 on tap, so offer keyboard entry for exact minutes.
+        // Both modes share the same state, so switching keeps the selected time.
+        var typeTime by rememberSaveable { mutableStateOf(false) }
+        Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (typeTime) TimeInput(state = timeState) else TimePicker(state = timeState)
+            TextButton(onClick = { typeTime = !typeTime }) {
+                Text(stringResource(if (typeTime) R.string.use_dial else R.string.type_time))
+            }
         }
 
         OutlinedTextField(

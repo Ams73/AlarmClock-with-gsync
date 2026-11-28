@@ -62,6 +62,8 @@
     <string name="snooze_length">Snooze length</string>
     <string name="minutes_value">%1$d min</string>
     <string name="seconds_value">%1$d s</string>
+    <string name="type_time">Type time</string>
+    <string name="use_dial">Use dial</string>
     <string name="alarm_set_for">Alarm set for %1$s from now</string>
 
     <!-- Permissions -->
