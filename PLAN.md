@@ -53,7 +53,6 @@ AlarmClock-with-gsync/
         │       │   ├── local/                  # Room: AlarmEntity, AlarmDao, AlarmDatabase, converters
         │       │   ├── remote/                 # Firestore: AlarmDto, FirestoreAlarmSource
         │       │   ├── settings/               # DataStore: snooze length, ring timeout, theme
-        │       │   ├── directboot/             # device-protected mirror of upcoming triggers
         │       │   └── AlarmRepository.kt      # single entry point; marks rows dirty for sync
         │       │
         │       ├── scheduling/
@@ -143,7 +142,7 @@ AlarmClock-with-gsync/
 
 1. **Schedule with `setAlarmClock()` only.** Its `showIntent` opens the alarm list. Schedule only the next trigger for each alarm, then schedule the following one when the alarm rings or is dismissed.
 2. **One `rescheduleAll()` path** is used on boot, app update, time or zone change, exact-alarm permission change, sync pull and sign-in restore. It is idempotent and reads Room, which is the single source of truth.
-3. **Direct boot.** Room lives in credential-encrypted storage, which can't be read before the first unlock. Whenever alarms change, the next few triggers (time, label, alarm ID) are mirrored into device-protected DataStore. `LOCKED_BOOT_COMPLETED` schedules from that mirror, and ringing falls back to the bundled `raw/` sound.
+3. **Direct boot.** The Room database and settings DataStore live in device-protected storage, as in AOSP DeskClock, so they can be read before the first unlock. `LOCKED_BOOT_COMPLETED` reschedules straight from Room. Firebase and WorkManager use credential-encrypted storage, so sync is only requested once the user has unlocked. Sound URIs may not be readable before unlock, so ringing falls back to the bundled `raw/` sound.
 4. **Missed alarms.** If a trigger passed while the phone was off, don't ring late. Post a "Missed alarm" notification and schedule the next occurrence.
 5. **Ring flow.** `AlarmReceiver` starts `RingService` as a foreground service, which a firing exact alarm is allowed to do. `RingService` plays sound with `AudioAttributes.USAGE_ALARM` (gradually louder, set in settings), vibrates, holds a wake lock and posts the full-screen notification. That notification opens `RingActivity` on the lock screen, or shows a heads-up when the phone is in use. If nobody acts within the ring timeout (default 10 min), the alarm stops and a missed notice is posted.
 6. **Snooze** saves `snoozedUntil` to Room and schedules a one-off trigger for that alarm. **Dismiss** clears the snooze, disables a one-time alarm or schedules the next occurrence, and stops the service.
