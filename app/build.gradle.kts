@@ -20,7 +20,10 @@ val googleWebClientId: String = localProps.getProperty("googleWebClientId")
 
 android {
     namespace = "com.anindra.alarmclockwithsync"
-    compileSdk = 37
+    // Compose 1.13 requires compiling against API 37.1+ (a minor SDK release).
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "com.anindra.alarmclockwithsync"
