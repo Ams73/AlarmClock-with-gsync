@@ -1,3 +1,18 @@
 # Firebase config (contains API keys / project identifiers)
 google-services.json
 **/google-services.json
+
+# Gradle / build
+.gradle/
+.kotlin/
+build/
+**/build/
+local.properties
+captures/
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+.DS_Store
