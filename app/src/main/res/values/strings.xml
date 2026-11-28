@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Alarm Clock</string>
+
+    <!-- Notifications -->
+    <string name="channel_ringing">Ringing alarms</string>
+    <string name="channel_ringing_desc">Shown while an alarm is ringing</string>
+    <string name="channel_missed">Missed alarms</string>
+    <string name="channel_missed_desc">Alarms that couldn\'t ring, for example because the phone was off</string>
+    <string name="missed_alarm_title">Missed alarm</string>
+
+    <!-- Ringing -->
+    <string name="alarm_default_label">Alarm</string>
+    <string name="snooze">Snooze</string>
+    <string name="snooze_minutes">Snooze %1$d min</string>
+    <string name="dismiss">Dismiss</string>
+
+    <!-- List -->
+    <string name="add_alarm">Add alarm</string>
+    <string name="no_alarms">No alarms yet. Tap + to add one.</string>
+    <string name="no_upcoming">No upcoming alarms</string>
+    <string name="next_alarm_in">Next alarm %1$s</string>
+    <string name="snoozed_until">Snoozed until %1$s</string>
+    <string name="alarm_deleted">Alarm deleted</string>
+    <string name="undo">Undo</string>
+    <string name="permission_banner">Alarms may not ring reliably. Tap to fix permissions.</string>
+    <string name="countdown_days">in %1$d d %2$d h</string>
+    <string name="countdown_hours">in %1$d h %2$d min</string>
+    <string name="countdown_minutes">in %1$d min</string>
+
+    <!-- Edit -->
+    <string name="new_alarm">New alarm</string>
+    <string name="edit_alarm">Edit alarm</string>
+    <string name="delete">Delete</string>
+    <string name="back">Back</string>
+    <string name="save">Save</string>
+    <string name="label">Label</string>
+    <string name="repeat">Repeat</string>
+    <string name="repeat_once">Once</string>
+    <string name="repeat_daily">Every day</string>
+    <string name="repeat_weekly">Weekly</string>
+    <string name="repeat_monthly">Monthly</string>
+    <string name="repeat_yearly">Yearly</string>
+    <string name="repeat_weekdays">Weekdays</string>
+    <string name="repeat_weekends">Weekends</string>
+    <string name="repeat_monthly_on">Monthly on the %1$s</string>
+    <string name="repeat_yearly_on">Every year on %1$d %2$s</string>
+    <string name="day_of_month">%1$d.</string>
+    <string name="day_of_month_label">Day of month</string>
+    <string name="short_month_question">In months without a %1$s:</string>
+    <string name="short_month_clamp">Ring on the last day of the month</string>
+    <string name="short_month_skip">Skip that month</string>
+    <string name="short_month_clamp_short">last day in shorter months</string>
+    <string name="short_month_skip_short">skips shorter months</string>
+    <string name="month">Month</string>
+    <string name="day">Day</string>
+    <string name="feb29_note">Rings on 28 February in years without a 29 February.</string>
+    <string name="sound_and_snooze">Sound and snooze</string>
+    <string name="sound">Sound</string>
+    <string name="default_sound">Default alarm sound</string>
+    <string name="vibrate">Vibrate</string>
+    <string name="snooze_length">Snooze length</string>
+    <string name="minutes_value">%1$d min</string>
+    <string name="seconds_value">%1$d s</string>
+    <string name="alarm_set_for">Alarm set for %1$s from now</string>
+
+    <!-- Permissions -->
+    <string name="permissions_title">Permissions</string>
+    <string name="permissions_intro">An alarm clock has to ring even when the phone is locked, asleep or was just restarted. These settings make that possible.</string>
+    <string name="perm_notifications">Notifications</string>
+    <string name="perm_notifications_desc">Needed to show the alarm and its Snooze/Dismiss buttons.</string>
+    <string name="perm_exact">Alarms &amp; reminders</string>
+    <string name="perm_exact_desc">Needed to ring at the exact minute, even in battery saver.</string>
+    <string name="perm_fullscreen">Full-screen alarm</string>
+    <string name="perm_fullscreen_desc">Needed to show the ring screen over the lock screen.</string>
+    <string name="perm_battery">Unrestricted battery (optional)</string>
+    <string name="perm_battery_desc">Some phones stop apps in the background. If alarms are late or missing, allow this app to run unrestricted.</string>
+    <string name="allow">Allow</string>
+    <string name="open_settings">Settings</string>
+
+    <!-- Account -->
+    <string name="account_title">Account &amp; sync</string>
+    <string name="account_intro">Sign in with Google to back up your alarms. Sign in with the same account on a new phone and they come back automatically.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_in_not_configured">Google sign-in isn\'t set up in this build. Add googleWebClientId to local.properties (see README).</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_note">Signing out stops syncing. Alarms on this phone stay and keep ringing.</string>
+    <string name="sync_now">Sync now</string>
+    <string name="syncing">Syncing…</string>
+    <string name="last_synced">Last synced %1$s</string>
+    <string name="not_synced_yet">Not synced yet</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="setting_ring_timeout">Stop ringing after</string>
+    <string name="setting_volume_ramp">Gradually increase volume</string>
+    <string name="ramp_off">Off</string>
+    <string name="setting_default_snooze">Default snooze length</string>
+</resources>
