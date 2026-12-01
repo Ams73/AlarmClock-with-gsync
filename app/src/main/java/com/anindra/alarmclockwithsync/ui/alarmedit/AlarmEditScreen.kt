@@ -58,6 +58,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -123,6 +124,7 @@ fun AlarmEditScreen(
 @Composable
 private fun EditForm(draft: AlarmDraft, vm: AlarmEditViewModel, onSaved: () -> Unit, modifier: Modifier) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     // The form is only composed once the draft has loaded, so these initial values are the alarm's.
     // The picker owns hour/minute while editing; they're handed to the ViewModel on save.
     val timeState = rememberTimePickerState(draft.hour, draft.minute, DateFormat.is24HourFormat(context))
@@ -211,7 +213,7 @@ private fun EditForm(draft: AlarmDraft, vm: AlarmEditViewModel, onSaved: () -> U
             label = stringResource(R.string.snooze_length),
             options = SNOOZE_OPTIONS,
             selected = draft.snoozeMinutes,
-            optionText = { context.getString(R.string.minutes_value, it) },
+            optionText = { resources.getString(R.string.minutes_value, it) },
             onSelect = { v -> vm.edit { it.copy(snoozeMinutes = v) } },
             modifier = Modifier.padding(horizontal = 16.dp),
         )
@@ -220,13 +222,13 @@ private fun EditForm(draft: AlarmDraft, vm: AlarmEditViewModel, onSaved: () -> U
             onClick = {
                 vm.save(timeState.hour, timeState.minute) { next ->
                     val msg = if (next != null) {
-                        context.getString(
+                        resources.getString(
                             R.string.alarm_set_for,
                             describeCountdown(context, Duration.ofMillis(next - System.currentTimeMillis())),
                         )
                     } else {
                         // Only custom dates can run out: e.g. just today was picked and the time has passed.
-                        context.getString(R.string.custom_dates_passed)
+                        resources.getString(R.string.custom_dates_passed)
                     }
                     Toast.makeText(context, msg, if (next != null) Toast.LENGTH_SHORT else Toast.LENGTH_LONG).show()
                     onSaved()

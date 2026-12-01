@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -45,7 +46,6 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import java.util.Locale
 
 /**
  * A month calendar where the user taps any number of dates (Material's DatePicker only picks one
@@ -69,6 +69,7 @@ fun MultiDatePickerDialog(
     val month = monthFromIndex(shownMonth)
     val selected = selectedDays.map(LocalDate::ofEpochDay).toSet()
     val max = RepeatRule.Dates.MAX_DATES
+    val locale = LocalConfiguration.current.locales[0]
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -80,7 +81,7 @@ fun MultiDatePickerDialog(
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.previous_month))
                     }
                     Text(
-                        month.format(DateTimeFormatter.ofPattern("LLLL yyyy", Locale.getDefault())),
+                        month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center,
@@ -130,7 +131,8 @@ private fun MonthGrid(
     onToggle: (LocalDate) -> Unit,
 ) {
     val days = localeOrderedDays()
-    val longFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault())
+    val locale = LocalConfiguration.current.locales[0]
+    val longFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth()) {
             days.forEach { day ->

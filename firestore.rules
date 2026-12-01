@@ -1,25 +1,41 @@
 rules_version = '2';
 
 // Each signed-in user can read and write only their own alarms: users/{uid}/alarms/{alarmId}.
+// Writes are fully validated, so a modified client can't store oversized or malformed data.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid}/alarms/{alarmId} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow write: if request.auth != null
-        && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly([
-             'hour', 'minute', 'label', 'enabled', 'repeat', 'soundTitle', 'vibrate',
-             'snoozeMinutes', 'updatedAt', 'deleted', 'serverUpdatedAt'])
-        && request.resource.data.hour is int && request.resource.data.hour >= 0 && request.resource.data.hour <= 23
-        && request.resource.data.minute is int && request.resource.data.minute >= 0 && request.resource.data.minute <= 59
-        && request.resource.data.label is string && request.resource.data.label.size() <= 100
-        && request.resource.data.repeat is string && request.resource.data.repeat.size() <= 600
-        && request.resource.data.updatedAt is int
-        && request.resource.data.serverUpdatedAt == request.time;
+      allow read: if isOwner(uid);
+      // The app deletes by writing a tombstone (deleted: true), so real deletes aren't allowed.
+      allow create, update: if isOwner(uid) && alarmId.size() <= 64 && isValidAlarm(request.resource.data);
     }
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;
     }
+  }
+
+  function isOwner(uid) {
+    return request.auth != null && request.auth.uid == uid;
+  }
+
+  function isValidAlarm(d) {
+    return d.keys().hasOnly([
+             'hour', 'minute', 'label', 'enabled', 'repeat', 'soundTitle', 'vibrate',
+             'snoozeMinutes', 'updatedAt', 'deleted', 'serverUpdatedAt'])
+      && d.keys().hasAll(['hour', 'minute', 'repeat', 'updatedAt', 'serverUpdatedAt'])
+      && d.hour is int && d.hour >= 0 && d.hour <= 23
+      && d.minute is int && d.minute >= 0 && d.minute <= 59
+      && d.get('label', '') is string && d.get('label', '').size() <= 100
+      && d.repeat is string && d.repeat.size() <= 600
+      && (d.get('soundTitle', null) == null
+          || (d.soundTitle is string && d.soundTitle.size() <= 200))
+      && d.get('enabled', true) is bool
+      && d.get('vibrate', true) is bool
+      && d.get('deleted', false) is bool
+      && d.get('snoozeMinutes', 10) is int
+      && d.get('snoozeMinutes', 10) >= 1 && d.get('snoozeMinutes', 10) <= 60
+      && d.updatedAt is int
+      && d.serverUpdatedAt == request.time;
   }
 }

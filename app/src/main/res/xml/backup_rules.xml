@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 and lower. Alarms are restored through Google sign-in sync instead of backup. -->
+<!-- Android 11 and lower. Backup is off (allowBackup="false"); this is a second safeguard.
+     Alarms are restored through Google sign-in sync instead. -->
 <full-backup-content>
+    <exclude domain="root" path="." />
+    <exclude domain="file" path="." />
+    <exclude domain="database" path="." />
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="external" path="." />
+    <exclude domain="device_root" path="." />
+    <exclude domain="device_file" path="." />
     <exclude domain="device_database" path="." />
     <exclude domain="device_sharedpref" path="." />
-    <exclude domain="device_file" path="." />
 </full-backup-content>

@@ -29,10 +29,14 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /**
@@ -169,27 +173,41 @@ class RingService : Service() {
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
-        val fallback = "android.resource://$packageName/${R.raw.fallback_alarm}".toUri()
-        val systemDefault = runCatching { RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM) }.getOrNull()
         val startVolume = if (rampSeconds > 0) MIN_VOLUME else 1f
 
-        for (uri in listOfNotNull(chosen, systemDefault, fallback)) {
-            val mp = MediaPlayer()
-            try {
-                mp.setAudioAttributes(attrs)
-                mp.setDataSource(this, uri)
-                mp.isLooping = true
-                mp.prepare()
-                mp.setVolume(startVolume, startVolume)
-                mp.start()
-                player = mp
-                break
-            } catch (e: Exception) {
-                Log.w(TAG, "Can't play $uri, trying next", e)
-                mp.release()
+        // Loading a sound is blocking I/O (the chosen file may be slow to open), so it runs off the
+        // main thread, where it would freeze the ring screen. NonCancellable so a player that
+        // started is always handed back here to be released, even if ringing stopped meanwhile.
+        val started = withContext(Dispatchers.IO + NonCancellable) {
+            val fallback = "android.resource://$packageName/${R.raw.fallback_alarm}".toUri()
+            val systemDefault = runCatching {
+                RingtoneManager.getActualDefaultRingtoneUri(this@RingService, RingtoneManager.TYPE_ALARM)
+            }.getOrNull()
+            for (uri in listOfNotNull(chosen, systemDefault, fallback)) {
+                val mp = MediaPlayer()
+                try {
+                    mp.setAudioAttributes(attrs)
+                    mp.setDataSource(this@RingService, uri)
+                    mp.isLooping = true
+                    mp.prepare()
+                    mp.setVolume(startVolume, startVolume)
+                    mp.start()
+                    return@withContext mp
+                } catch (e: Exception) {
+                    Log.w(TAG, "Can't play $uri, trying next", e)
+                    mp.release()
+                }
             }
+            null
+        } ?: return
+        if (!currentCoroutineContext().isActive) {
+            // Snoozed or dismissed while the sound was loading.
+            started.runCatching { stop() }
+            started.release()
+            return
         }
-        val p = player ?: return
+        player = started
+        val p = started
         if (rampSeconds > 0) {
             val steps = rampSeconds * 4
             for (i in 1..steps) {
