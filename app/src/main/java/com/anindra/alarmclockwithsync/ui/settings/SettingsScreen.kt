@@ -17,7 +17,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -51,7 +51,7 @@ fun SettingsScreen(
     onOpenPermissions: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val s by viewModel.settings.collectAsStateWithLifecycle()
     Scaffold(
         topBar = {
@@ -73,7 +73,7 @@ fun SettingsScreen(
                 label = stringResource(R.string.setting_ring_timeout),
                 options = listOf(1, 5, 10, 15, 20, 30),
                 selected = s.ringTimeoutMinutes,
-                optionText = { context.getString(R.string.minutes_value, it) },
+                optionText = { resources.getString(R.string.minutes_value, it) },
                 onSelect = { viewModel.setRingTimeout(it) },
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -82,7 +82,7 @@ fun SettingsScreen(
                 options = listOf(0, 15, 30, 60),
                 selected = s.volumeRampSeconds,
                 optionText = {
-                    if (it == 0) context.getString(R.string.ramp_off) else context.getString(R.string.seconds_value, it)
+                    if (it == 0) resources.getString(R.string.ramp_off) else resources.getString(R.string.seconds_value, it)
                 },
                 onSelect = { viewModel.setVolumeRamp(it) },
                 modifier = Modifier.fillMaxWidth(),
@@ -91,7 +91,7 @@ fun SettingsScreen(
                 label = stringResource(R.string.setting_default_snooze),
                 options = listOf(1, 5, 10, 15, 20, 30),
                 selected = s.defaultSnoozeMinutes,
-                optionText = { context.getString(R.string.minutes_value, it) },
+                optionText = { resources.getString(R.string.minutes_value, it) },
                 onSelect = { viewModel.setDefaultSnooze(it) },
                 modifier = Modifier.fillMaxWidth(),
             )

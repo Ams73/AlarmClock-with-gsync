@@ -21,9 +21,14 @@ object NextTriggerCalculator {
     /** The longest gap between occurrences is about a year, so 5 years is a safe bound. */
     private const val MAX_DAYS_TO_SCAN = 366 * 5
 
-    /** First trigger strictly after [after]. */
-    fun next(rule: RepeatRule, time: LocalTime, after: ZonedDateTime): ZonedDateTime {
+    /** First trigger strictly after [after], or null if there is none (every [RepeatRule.Dates] date has passed). */
+    fun next(rule: RepeatRule, time: LocalTime, after: ZonedDateTime): ZonedDateTime? {
         val zone = after.zone
+        if (rule is RepeatRule.Dates) {
+            return rule.dates.sorted().asSequence()
+                .map { ZonedDateTime.of(it, time, zone) }
+                .firstOrNull { it.isAfter(after) }
+        }
         var date = after.toLocalDate()
         repeat(MAX_DAYS_TO_SCAN) {
             if (matches(rule, date)) {
@@ -49,5 +54,6 @@ object NextTriggerCalculator {
         }
         is RepeatRule.Yearly ->
             date.monthValue == rule.month && date.dayOfMonth == minOf(rule.dayOfMonth, date.lengthOfMonth())
+        is RepeatRule.Dates -> date in rule.dates
     }
 }

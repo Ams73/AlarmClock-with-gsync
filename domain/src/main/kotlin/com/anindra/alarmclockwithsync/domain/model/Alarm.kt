@@ -57,4 +57,14 @@ data class Alarm(
         if (!enabled) return null
         return NextTriggerCalculator.next(repeat, time, now)
     }
+
+    /**
+     * True if this alarm has nothing left to ring after [now], so it should disable itself once
+     * it rings: a one-time alarm, or a custom-dates alarm whose last date this was.
+     */
+    fun isFinishedAfter(now: ZonedDateTime): Boolean = when (repeat) {
+        RepeatRule.Once -> true
+        is RepeatRule.Dates -> NextTriggerCalculator.next(repeat, time, now) == null
+        else -> false
+    }
 }

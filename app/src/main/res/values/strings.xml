@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Alarm Clock</string>
+    <string name="app_name">Synced Alarm Clock</string>
 
     <!-- Notifications -->
     <string name="channel_ringing">Ringing alarms</string>
@@ -55,6 +55,16 @@
     <string name="month">Month</string>
     <string name="day">Day</string>
     <string name="feb29_note">Rings on 28 February in years without a 29 February.</string>
+    <string name="repeat_custom">Custom</string>
+    <string name="custom_dates_title">Pick dates</string>
+    <string name="custom_dates_change">Change dates</string>
+    <string name="custom_dates_selected">%1$d of %2$d dates selected</string>
+    <string name="custom_dates_more">%1$s +%2$d more</string>
+    <string name="custom_dates_passed">All the chosen dates have passed. Pick a future date.</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
     <string name="sound_and_snooze">Sound and snooze</string>
     <string name="sound">Sound</string>
     <string name="default_sound">Default alarm sound</string>

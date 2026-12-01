@@ -58,6 +58,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -68,8 +69,9 @@ import com.anindra.alarmclockwithsync.R
 import com.anindra.alarmclockwithsync.domain.model.ShortMonthPolicy
 import com.anindra.alarmclockwithsync.ui.components.PickerDropdown
 import com.anindra.alarmclockwithsync.ui.components.SectionTitle
-import com.anindra.alarmclockwithsync.ui.format.describeCountdown
 import com.anindra.alarmclockwithsync.ui.format.dayShortName
+import com.anindra.alarmclockwithsync.ui.format.describeCountdown
+import com.anindra.alarmclockwithsync.ui.format.formatShortDate
 import com.anindra.alarmclockwithsync.ui.format.localeOrderedDays
 import com.anindra.alarmclockwithsync.ui.format.monthName
 import com.anindra.alarmclockwithsync.ui.format.ordinalDay
@@ -122,6 +124,7 @@ fun AlarmEditScreen(
 @Composable
 private fun EditForm(draft: AlarmDraft, vm: AlarmEditViewModel, onSaved: () -> Unit, modifier: Modifier) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     // The form is only composed once the draft has loaded, so these initial values are the alarm's.
     // The picker owns hour/minute while editing; they're handed to the ViewModel on save.
     val timeState = rememberTimePickerState(draft.hour, draft.minute, DateFormat.is24HourFormat(context))
@@ -159,17 +162,32 @@ private fun EditForm(draft: AlarmDraft, vm: AlarmEditViewModel, onSaved: () -> U
             modifier = Modifier.fillMaxWidth(),
         )
 
+        // Custom opens the calendar; it only becomes the repeat type once dates are confirmed.
+        var pickingDates by rememberSaveable { mutableStateOf(false) }
         SectionTitle(stringResource(R.string.repeat))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             RepeatType.entries.forEach { type ->
                 FilterChip(
                     selected = draft.repeatType == type,
-                    onClick = { vm.edit { it.copy(repeatType = type) } },
+                    onClick = {
+                        if (type == RepeatType.CUSTOM) pickingDates = true else vm.edit { it.copy(repeatType = type) }
+                    },
                     label = { Text(stringResource(type.labelRes())) },
                 )
             }
         }
-        RepeatDetails(draft, vm)
+        RepeatDetails(draft, vm, onChangeDates = { pickingDates = true })
+        if (pickingDates) {
+            MultiDatePickerDialog(
+                initial = draft.customDates,
+                today = vm.today(),
+                onConfirm = { dates ->
+                    vm.setCustomDates(dates)
+                    pickingDates = false
+                },
+                onDismiss = { pickingDates = false },
+            )
+        }
 
         SectionTitle(stringResource(R.string.sound_and_snooze))
         ListItem(
@@ -195,7 +213,7 @@ private fun EditForm(draft: AlarmDraft, vm: AlarmEditViewModel, onSaved: () -> U
             label = stringResource(R.string.snooze_length),
             options = SNOOZE_OPTIONS,
             selected = draft.snoozeMinutes,
-            optionText = { context.getString(R.string.minutes_value, it) },
+            optionText = { resources.getString(R.string.minutes_value, it) },
             onSelect = { v -> vm.edit { it.copy(snoozeMinutes = v) } },
             modifier = Modifier.padding(horizontal = 16.dp),
         )
@@ -203,13 +221,16 @@ private fun EditForm(draft: AlarmDraft, vm: AlarmEditViewModel, onSaved: () -> U
         Button(
             onClick = {
                 vm.save(timeState.hour, timeState.minute) { next ->
-                    if (next != null) {
-                        val msg = context.getString(
+                    val msg = if (next != null) {
+                        resources.getString(
                             R.string.alarm_set_for,
                             describeCountdown(context, Duration.ofMillis(next - System.currentTimeMillis())),
                         )
-                        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                    } else {
+                        // Only custom dates can run out: e.g. just today was picked and the time has passed.
+                        resources.getString(R.string.custom_dates_passed)
                     }
+                    Toast.makeText(context, msg, if (next != null) Toast.LENGTH_SHORT else Toast.LENGTH_LONG).show()
                     onSaved()
                 }
             },
@@ -222,10 +243,17 @@ private fun EditForm(draft: AlarmDraft, vm: AlarmEditViewModel, onSaved: () -> U
 }
 
 @Composable
-private fun RepeatDetails(draft: AlarmDraft, vm: AlarmEditViewModel) {
+private fun RepeatDetails(draft: AlarmDraft, vm: AlarmEditViewModel, onChangeDates: () -> Unit) {
     val context = LocalContext.current
     when (draft.repeatType) {
         RepeatType.ONCE, RepeatType.DAILY -> Unit
+        RepeatType.CUSTOM -> Column(Modifier.padding(top = 12.dp)) {
+            Text(
+                draft.customDates.sorted().joinToString(", ") { formatShortDate(it) },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            TextButton(onClick = onChangeDates) { Text(stringResource(R.string.custom_dates_change)) }
+        }
         RepeatType.WEEKLY -> Row(
             Modifier.fillMaxWidth().padding(top = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -325,6 +353,7 @@ private fun RepeatType.labelRes(): Int = when (this) {
     RepeatType.WEEKLY -> R.string.repeat_weekly
     RepeatType.MONTHLY -> R.string.repeat_monthly
     RepeatType.YEARLY -> R.string.repeat_yearly
+    RepeatType.CUSTOM -> R.string.repeat_custom
 }
 
 private val SNOOZE_OPTIONS = listOf(1, 5, 10, 15, 20, 30)

@@ -55,15 +55,19 @@ class FirestoreAlarmSource @Inject constructor() {
         return Pulled(result, max)
     }
 
+    /**
+     * Values are clamped to the limits in firestore.rules: a batch is rejected as a whole, so one
+     * out-of-range alarm (e.g. a very long ringtone name) would otherwise block every sync.
+     */
     private fun toMap(a: Alarm): Map<String, Any?> = mapOf(
         "hour" to a.hour,
         "minute" to a.minute,
-        "label" to a.label,
+        "label" to a.label.take(100),
         "enabled" to a.enabled,
         "repeat" to RepeatRuleCodec.encode(a.repeat),
-        "soundTitle" to a.soundTitle,
+        "soundTitle" to a.soundTitle?.take(200),
         "vibrate" to a.vibrate,
-        "snoozeMinutes" to a.snoozeMinutes,
+        "snoozeMinutes" to a.snoozeMinutes.coerceIn(1, 60),
         "updatedAt" to a.updatedAt,
         "deleted" to a.deleted,
         SERVER_UPDATED_AT to FieldValue.serverTimestamp(),
