@@ -7,6 +7,7 @@ import com.anindra.alarmclockwithsync.domain.model.RepeatRule
 import com.anindra.alarmclockwithsync.domain.model.ShortMonthPolicy
 import java.time.DayOfWeek
 import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.Month
 import java.time.format.DateTimeFormatter
@@ -52,6 +53,17 @@ fun describeRepeat(context: Context, rule: RepeatRule): String = when (rule) {
         }
     }
     is RepeatRule.Yearly -> context.getString(R.string.repeat_yearly_on, rule.dayOfMonth, monthName(rule.month))
+    is RepeatRule.Dates -> {
+        val sorted = rule.dates.sorted()
+        val shown = sorted.take(3).joinToString(", ") { formatShortDate(it) }
+        if (sorted.size <= 3) shown else context.getString(R.string.custom_dates_more, shown, sorted.size - 3)
+    }
+}
+
+/** Short date in the locale's style, e.g. "Sat, Dec 5" in the US or "Sat 5 Dec" in the UK. */
+fun formatShortDate(date: LocalDate): String {
+    val locale = Locale.getDefault()
+    return date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale))
 }
 
 /** "in 7 h 12 min" style countdown. */

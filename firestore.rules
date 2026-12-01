@@ -13,7 +13,7 @@ service cloud.firestore {
         && request.resource.data.hour is int && request.resource.data.hour >= 0 && request.resource.data.hour <= 23
         && request.resource.data.minute is int && request.resource.data.minute >= 0 && request.resource.data.minute <= 59
         && request.resource.data.label is string && request.resource.data.label.size() <= 100
-        && request.resource.data.repeat is string && request.resource.data.repeat.size() <= 40
+        && request.resource.data.repeat is string && request.resource.data.repeat.size() <= 600
         && request.resource.data.updatedAt is int
         && request.resource.data.serverUpdatedAt == request.time;
     }

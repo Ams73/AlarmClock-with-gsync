@@ -1,6 +1,7 @@
 package com.anindra.alarmclockwithsync.domain.model
 
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.Month
 
 /** How an alarm repeats. Times are always local wall-clock times; see NextTriggerCalculator. */
@@ -36,6 +37,21 @@ sealed interface RepeatRule {
             require(dayOfMonth in 1..Month.of(month).maxLength()) {
                 "dayOfMonth $dayOfMonth is invalid for month $month"
             }
+        }
+    }
+
+    /**
+     * Rings on each of the chosen [dates], then disables itself after the last one.
+     * Capped at [MAX_DATES] so the encoded form stays small enough to sync.
+     */
+    data class Dates(val dates: Set<LocalDate>) : RepeatRule {
+        init {
+            require(dates.isNotEmpty()) { "Dates rule needs at least one date" }
+            require(dates.size <= MAX_DATES) { "At most $MAX_DATES dates, was ${dates.size}" }
+        }
+
+        companion object {
+            const val MAX_DATES = 60
         }
     }
 }

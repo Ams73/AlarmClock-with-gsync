@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
@@ -21,7 +22,7 @@ class NextTriggerCalculatorTest {
     private fun at(text: String, zone: ZoneId = utc): ZonedDateTime = LocalDateTime.parse(text).atZone(zone)
 
     private fun next(rule: RepeatRule, time: String, after: String, zone: ZoneId = utc) =
-        NextTriggerCalculator.next(rule, LocalTime.parse(time), at(after, zone))
+        NextTriggerCalculator.next(rule, LocalTime.parse(time), at(after, zone))!!
 
     // --- Once / Daily -------------------------------------------------------
 
@@ -94,6 +95,28 @@ class NextTriggerCalculatorTest {
     @Test fun `yearly 29 Feb rings on 29 Feb in leap years`() =
         assertEquals(at("2028-02-29T08:00"), next(RepeatRule.Yearly(2, 29), "08:00", "2027-03-01T00:00"))
 
+    // --- Custom dates -------------------------------------------------------
+
+    private fun dates(vararg d: String) = RepeatRule.Dates(d.map(LocalDate::parse).toSet())
+
+    @Test fun `custom dates pick the earliest future date`() =
+        assertEquals(at("2026-12-05T07:00"), next(dates("2026-12-24", "2026-12-05"), "07:00", "2026-12-01T10:00"))
+
+    @Test fun `custom date today before the time rings today`() =
+        assertEquals(at("2026-12-05T07:00"), next(dates("2026-12-05", "2026-12-24"), "07:00", "2026-12-05T06:00"))
+
+    @Test fun `custom date today after the time moves to the next date`() =
+        assertEquals(at("2026-12-24T07:00"), next(dates("2026-12-05", "2026-12-24"), "07:00", "2026-12-05T07:00"))
+
+    @Test fun `custom dates all passed has no trigger`() =
+        assertNull(NextTriggerCalculator.next(dates("2026-12-05"), LocalTime.of(7, 0), at("2026-12-05T07:01")))
+
+    @Test fun `custom dates alarm finishes only after its last date`() {
+        val a = Alarm(id = "a", hour = 7, minute = 0, repeat = dates("2026-12-05", "2026-12-24"))
+        assertEquals(false, a.isFinishedAfter(at("2026-12-05T07:00")))
+        assertEquals(true, a.isFinishedAfter(at("2026-12-24T07:00")))
+    }
+
     // --- DST and time zones -------------------------------------------------
 
     @Test fun `alarm keeps wall-clock time across spring forward`() {
@@ -113,7 +136,7 @@ class NextTriggerCalculatorTest {
         val first = next(RepeatRule.Daily, "01:30", "2026-11-01T00:00", newYork)
         assertEquals(ZoneOffset.ofHours(-4), first.offset)
         // Asking again from just after the first ring (still inside the overlap) gives tomorrow.
-        val second = NextTriggerCalculator.next(RepeatRule.Daily, LocalTime.of(1, 30), first.plusMinutes(1))
+        val second = NextTriggerCalculator.next(RepeatRule.Daily, LocalTime.of(1, 30), first.plusMinutes(1))!!
         assertEquals(LocalDateTime.parse("2026-11-02T01:30"), second.toLocalDateTime())
     }
 

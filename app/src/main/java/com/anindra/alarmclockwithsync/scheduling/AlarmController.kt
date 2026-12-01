@@ -2,7 +2,6 @@ package com.anindra.alarmclockwithsync.scheduling
 
 import com.anindra.alarmclockwithsync.data.AlarmRepository
 import com.anindra.alarmclockwithsync.domain.model.Alarm
-import com.anindra.alarmclockwithsync.domain.model.RepeatRule
 import com.anindra.alarmclockwithsync.notifications.AlarmNotifications
 import com.anindra.alarmclockwithsync.sync.SyncManager
 import com.anindra.alarmclockwithsync.util.TimeProvider
@@ -61,13 +60,14 @@ class AlarmController @Inject constructor(
     /**
      * Called as soon as an alarm starts ringing. The firing PendingIntent is used up, so the
      * follow-up is scheduled right away: if the ring service gets killed, the alarm still
-     * rings next time. One-time alarms disable themselves (a synced change).
+     * rings next time. One-time alarms, and custom-dates alarms on their last date, disable themselves
+     * (a synced change).
      */
     suspend fun onRingStarted(id: String): Alarm? = mutex.withLock {
         var alarm = repository.get(id) ?: return@withLock null
         repository.setSnoozedUntil(id, null)
         alarm = alarm.copy(snoozedUntil = null)
-        if (alarm.repeat == RepeatRule.Once && alarm.enabled) {
+        if (alarm.enabled && alarm.isFinishedAfter(time.now())) {
             alarm = repository.update(id) { it.copy(enabled = false) } ?: alarm
             syncManager.requestSync()
         }
@@ -122,7 +122,7 @@ class AlarmController @Inject constructor(
                     repository.setSnoozedUntil(alarm.id, null)
                     alarm = alarm.copy(snoozedUntil = null)
                 }
-                if (alarm.repeat == RepeatRule.Once && alarm.enabled) {
+                if (alarm.enabled && alarm.isFinishedAfter(time.now())) {
                     alarm = repository.update(alarm.id) { it.copy(enabled = false) } ?: alarm
                     syncManager.requestSync()
                 }
