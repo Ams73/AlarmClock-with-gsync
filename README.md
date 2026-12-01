@@ -23,9 +23,9 @@ See [PLAN.md](PLAN.md) for the design.
    googleWebClientId=1234567890-abc123.apps.googleusercontent.com
    ```
    Without it the app still works, but the sign-in button is disabled.
-5. **Firestore.** Create a Firestore database, then deploy the security rules:
+5. **Firestore.** Create a Firestore database, then deploy the security rules. Use your own Firebase project ID (Project settings → General):
    ```
-   firebase deploy --only firestore:rules --project alarmclockwithsync
+   firebase deploy --only firestore:rules --project <your-project-id>
    ```
 
 ## Build and test
